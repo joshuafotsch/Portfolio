@@ -1,0 +1,67 @@
+---
+permalink: projects.html
+---
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="media/logo.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
+  <title>Projects</title>
+</head>
+
+<body>
+  {% include "header.njk" %}
+
+  <main>
+    <h1>Projects</h1>
+    <ol class="project-list">
+      <li class="card">
+        <article id="EmailAssist">
+          <project-card>
+            <h2>EmailAssist</h2>
+            <p><strong>Motivation:</strong> Tired of sifting through a cluttered inbox?</p>
+            <p><strong>Description:</strong> An email website that allows you to to use AI to classify and rate an
+              email's importance.</p>
+            <img src="media/EmailAssistDemo.png" alt="Email Website" width="800">
+          </project-card>
+        </article>
+      </li>
+      <li class="card">
+
+        <article id="Batch-Photo-Processor">
+          <project-card>
+            <h2>Batch Photo Processor</h2>
+            <p><strong>Motivation:</strong> Wanted a simpler way to modify a bunch of images at once?</p>
+            <p><strong>Description:</strong> A TUI that allows you to set up pipelines of image manipulation and run
+              them efficiently in the background.</p>
+            <img src="media/BPP-Demo.png" alt="Terminal interface for Photo Processor" width="800">
+          </project-card>
+
+        </article>
+      </li>
+    </ol>
+
+
+  </main>
+
+
+
+
+  <footer>
+    <ul>
+      <li>
+        <a href="https://www.linkedin.com/in/joshua-fotsch222/">Linked In</a>
+      </li>
+      <li>
+        <a href="https://github.com/joshuafotsch">Github</a>
+      </li>
+    </ul>
+  </footer>
+</body>
+
+</html>
