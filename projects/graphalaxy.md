@@ -7,4 +7,4 @@ imageAlt: Graph game with question and visual function
 repo: jsmanchanda/Graphalaxy---Team-10
 order: 1
 ---
-A Graph game
+A Graph game to teach students how to visualize graphs.
