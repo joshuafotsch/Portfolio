@@ -1,51 +1,32 @@
-<!DOCTYPE html>
-<html lang="en">
+---
+layout: base.njk
+title: Josh Fotsch
+bodyClass: page-home
+scripts:
+- /ProjectCard.js
+---
+<h1>Josh Fotsch</h1>
+<p>I am a<b> Mathematics - Computer Science</b> student at at <i>UCSD</i> and love making applications and software
+  to solve my
+  own problems.</p>
 
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Josh Fotsch</title>
-  <link rel="icon" type="image/png" href="media/logo.png">
-  <link rel="stylesheet" href="style.css">
-  <script src="theme.js"></script>
-</head>
+<section class="currently-section">
+  <h2>Currently:</h2>
+  <p>Looking for full stack dev roles. Check out my <a href="/resume/"><strong>Resume</strong></a>.</p>
+</section>
 
-<body>
+<section class="projects-section">
+  <h2>What I have made:</h2>
+  <ol class="project-list">
+    {% include "project-box.njk", slug: "email-assist" %}
+    {% include "project-box.njk", slug: "batch-photo-processor" %}
+  </ol>
+</section>
 
-  {% include "header.njk" %}
+<section class="interests-section">
+  <h2>Interests:</h2>
+  <p>In my free time, I like to go hiking, play chess, cooking, and playing guitar. Check out more <a
+      href="/about/"><strong>About Me</strong></a>.</p>
+</section>
 
-  <main>
-    <h1>Josh Fotsch</h1>
-    <p>I am a<b> Mathematics - Computer Science</b> student at at <i>UCSD</i> and love making applications and software
-      to solve my
-      own problems.</p>
-
-    <section class="currently-section card">
-      <h2>Currently:</h2>
-      <p>Looking for full stack dev roles. Check out my <a href="resume.html"><strong>Resume</strong></a>.</p>
-    </section>
-
-    <section class="projects-section card">
-      <h2>What I have made:</h2>
-      <article>
-        <h3><a href="projects.html#EmailAssist">EmailAssist</a></h3>
-      </article>
-      <article>
-        <h3> <a href="projects.html#Batch-Photo-Processor">Batch Photo Processor</a></h3>
-      </article>
-    </section>
-
-    <section class="interests-section card">
-      <h2>Interests:</h2>
-      <p>In my free time, I like to go hiking, play chess, cooking, and playing guitar. Check out more <a
-          href="about.html"><strong>About Me</strong></a>.</p>
-    </section>
-
-    <noscript>JavaScript is off. Consider turning it on for full effect!</noscript>
-
-  </main>
-
-  {% include "footer.njk" %}
-</body>
-
-</html>
+<noscript>JavaScript is off. Consider turning it on for full effect!</noscript>

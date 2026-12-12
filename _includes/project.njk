@@ -1,0 +1,27 @@
+---
+layout: base.njk
+scripts:
+  - /ProjectCard.js
+---
+<p><a href="/projects/">← All projects</a></p>
+<article class="card">
+  <project-card{% if repo %} repo="{{ repo }}" commits="3"{% endif %}>
+    <h1>{{ title }}</h1>
+    <p><strong>Motivation:</strong> {{ motivation }}</p>
+    {{ content | safe }}
+    {% if repo %}
+    <p>Curious whether this project is active? Below is who built it, what it's written in, and my latest commits, pulled live from GitHub.</p>
+    <p><a href="https://github.com/{{ repo }}">View the source on GitHub</a></p>
+    <p hidden>
+      <label for="commit-count">Recent commits to show:</label>
+      <select id="commit-count">
+        <option value="3">3</option>
+        <option value="5">5</option>
+        <option value="10">10</option>
+      </select>
+    </p>
+    <noscript><p>Live GitHub activity needs JavaScript. The repository link above still works.</p></noscript>
+    {% endif %}
+    <img slot="media" src="{{ image }}" alt="{{ imageAlt }}" width="800">
+  </project-card>
+</article>

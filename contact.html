@@ -1,51 +1,18 @@
 ---
-permalink: contact.html
+layout: base.njk
+title: Contact Me
 ---
+<h1>Contact Me</h1>
+<p>If you want to get in touch, have any questions, or would like to give me some feedback, leave a message below.
+</p>
 
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" type="image/png" href="media/logo.png">
-  <link rel="stylesheet" href="style.css">
-  <script src="theme.js"></script>
-  <title>Contact Me</title>
-</head>
-
-<body>
-
-  {% include "header.njk" %}
-
-  <main>
-    <h1>Contact Me</h1>
-    <p>If you want to get in touch, have any questions, or would like to give me some feedback, leave a message below.
-    </p>
-
-    <form>
-      <fieldset>
-        <legend>Response</legend>
-        <label for="response-email"><span>Email:</span></label>
-        <input type="email" id="response-email" name="email">
-        <label for="response-description">Description</label>
-        <textarea id="response-description" name="description" rows="5" cols="50" required minlength="2"></textarea>
-        <button>Submit</button>
-      </fieldset>
-    </form>
-  </main>
-
-
-  <footer>
-    <ul>
-      <li>
-        <a href="https://www.linkedin.com/in/joshua-fotsch222/">Linked In</a>
-      </li>
-      <li>
-        <a href="https://github.com/joshuafotsch">Github</a>
-      </li>
-    </ul>
-  </footer>
-</body>
-
-</html>
+<form>
+  <fieldset>
+    <legend>Response</legend>
+    <label for="response-email"><span>Email:</span></label>
+    <input type="email" id="response-email" name="email">
+    <label for="response-description">Description</label>
+    <textarea id="response-description" name="description" rows="5" cols="50" required minlength="2"></textarea>
+    <button>Submit</button>
+  </fieldset>
+</form>

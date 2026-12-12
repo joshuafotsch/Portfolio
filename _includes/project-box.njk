@@ -1,0 +1,9 @@
+{% assign project = collections.projects | where: "fileSlug", slug | first %}
+<li class="card" id="{{ project.fileSlug }}">
+  <project-card>
+    <h2><a href="{{ project.url }}">{{ project.data.title }}</a></h2>
+    <p><strong>Motivation:</strong> {{ project.data.motivation }}</p>
+    <p><strong>Description:</strong> {{ project.data.summary }}</p>
+    <img slot="media" src="{{ project.data.image }}" alt="{{ project.data.imageAlt }}" width="800">
+  </project-card>
+</li>

@@ -1,7 +1,3 @@
-/* Name: Josh Fotsch
-   Repo URL: https://github.com/joshuafotsch/CSE134B-HW3
-*/
-
 :root {
     /* Palette */
     --Light-Green: #A8D8B9;
@@ -98,7 +94,7 @@ main {
     flex: 1;
     background-color: var(--color-background);
     padding-block: var(--space);
-    padding-inline: max(calc(var(--space) * 1.5), (100% - var(--content-width)) / 2);
+    padding-inline: max(calc(var(--space) * 1.5), (100% - var(--content-width)) / 4);
 }
 
 img,
@@ -204,7 +200,7 @@ nav a[aria-current="page"] {
     color: var(--color-on-accent);
 }
 
-/* Card box: home and experiments sections, each project in the list */
+/* Card box: each project in the list and on its detail page */
 .card {
     padding: calc(var(--space) * 1.5);
     background-color: var(--color-card-background);
@@ -221,8 +217,13 @@ label {
     font-weight: bold;
 }
 
-/* Pill buttons (about + contact) */
-button {
+label + select {
+    margin-inline-start: 0.5em;
+}
+
+/* Pill buttons (about + contact) and the commit-count select */
+button,
+select {
     padding: 0.5em 1.5em;
     font: inherit;
     font-weight: bold;
@@ -238,7 +239,8 @@ button:hover {
     color: var(--color-background);
 }
 
-button:focus-visible {
+button:focus-visible,
+select:focus-visible {
     outline: 3px solid var(--color-focus);
     outline-offset: 3px;
 }
@@ -272,53 +274,47 @@ button:focus-visible {
     margin-top: calc(var(--space) * 2);
 }
 
-/* Narrow screens: text, then screenshot below */
 project-card {
-    text-align: left;
     display: grid;
     column-gap: calc(var(--space) * 1.5);
     align-items: start;
+    text-align: left;
 }
 
 project-card>h2 {
     margin-top: 0;
 }
 
-/* Screenshot fills its column, so it grows with the screen */
 project-card>img {
     width: 100%;
+    height: auto;
     box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 0.3);
 }
 
-/* Wider screens: text 1/3, screenshot 2/3, side by side */
+/* Wide screens: info 1/3, media 2/3; every second project flips */
 @media (min-width: 48rem) {
     project-card {
         grid-template-columns: 1fr 2fr;
-        grid-template-rows: auto auto 1fr;
     }
 
-    /* Child combinator: text in the narrow column */
-    project-card>* {
-        grid-column: 1;
-    }
-
-    project-card>img {
-        grid-column: 2;
-        grid-row: 1 / 4;
-    }
-
-    /* Zig-zag: every second project flips sides */
     .project-list>li:nth-child(even) project-card {
         grid-template-columns: 2fr 1fr;
+        --media-order: -1;
     }
+}
 
-    .project-list>li:nth-child(even) project-card>* {
-        grid-column: 2;
-    }
+/* HOME (index.html) */
+.page-home main {
+    text-align: left;
+}
 
-    .project-list>li:nth-child(even) project-card>img {
-        grid-column: 1;
-    }
+.page-home h2 {
+    text-align: left;
+}
+
+.page-home main>section {
+    padding-top: var(--space);
+    border-top: var(--border);
 }
 
 /* ABOUT (about.html) */
