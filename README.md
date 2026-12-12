@@ -1,6 +1,43 @@
 # Portfolio
 My personal portfolio site
 
+## Build and Preview
+
+Tested with **Node 20.20.2** (the deploy workflow also uses Node 20).
+
+```sh
+git clone https://github.com/joshuafotsch/Portfolio.git
+cd Portfolio
+npm ci            # install the exact versions in package-lock.json
+npm run build     # build the site into _site/
+npm start         # build, then serve at http://localhost:8080 with live reload
+```
+
+- **Output folder:** `_site/`. It contains every file the site needs, so its contents can be uploaded to any static host.
+- **Deployment:** `.github/workflows/deploy.yml` runs `npm ci` and `npx @11ty/eleventy --pathprefix=/Portfolio/` on every push to `main`, then publishes `_site/` to GitHub Pages. Pages link to assets with root-relative paths such as `/style.css`. Eleventy's `HtmlBasePlugin` adds the path prefix, so no host domain is hard-coded. For a host that serves from its root, run `npm run build` with no prefix.
+
+## Rebuild Checks
+
+### Part 1: Shared layout
+
+Every page uses `_includes/base.njk`, which pulls in `_includes/header.njk` (logo and nav) and `_includes/footer.njk`. Project detail pages use `_includes/project.njk`, which builds on the same base layout. Editing `header.njk` or `footer.njk` and rebuilding changes all of these pages:
+
+- https://joshuafotsch.github.io/Portfolio/
+- https://joshuafotsch.github.io/Portfolio/about/
+- https://joshuafotsch.github.io/Portfolio/projects/
+- https://joshuafotsch.github.io/Portfolio/resume/
+- https://joshuafotsch.github.io/Portfolio/contact/
+- https://joshuafotsch.github.io/Portfolio/projects/graphalaxy/ (and the other project pages)
+
+### Part 2: Project collection
+
+The collection source is `projects/*.md`, with one Markdown file per project. Its front matter holds `title`, `summary`, `motivation`, `image`, `imageAlt`, an optional `repo`, and `order`. `projects/projects.json` gives every entry the `project.njk` detail layout. `eleventy.config.js` defines the `projects` collection, sorted by `order`. `projects.html` loops over that collection to build the index.
+
+To add an entry, create one new `.md` file in `projects/` and rebuild. That file alone adds a card to the index and creates its detail page. The third entry, **Graphalaxy** (`projects/graphalaxy.md`), was added this way:
+
+- Index: https://joshuafotsch.github.io/Portfolio/projects/
+- New detail page: https://joshuafotsch.github.io/Portfolio/projects/graphalaxy/
+
 ## Portfolio Walkthrough
 
 Deployed site: https://joshuafotsch.github.io/Portfolio/
@@ -33,15 +70,15 @@ Deployed site: https://joshuafotsch.github.io/Portfolio/
 
 ### 2. Testing and Failure Recovery
 
-All checks were run in Chrome DevTools using the local preview (`npm start`). The success check was first run on the Batch Photo Processor page (http://localhost:8080/projects/batch-photo-processor/). The remaining checks use the Graphalaxy page (http://localhost:8080/projects/graphalaxy/), which has enough of my commits for the commit-count control to visibly change the list.
+The success and preference checks were first run on the local preview (`npm start`). The failure, retry, 404 and JavaScript-off checks were run in Chrome on the deployed site, mainly the Graphalaxy page (https://joshuafotsch.github.io/Portfolio/projects/graphalaxy/), which has enough of my commits for the commit-count control to visibly change the list.
 
 | Case | How I tested | What the visitor saw |
 | --- | --- | --- |
 | Success | Cleared Local storage in the Application tab, filtered the Network tab to `api.github`, and reloaded | Three `fetch` requests started from `ProjectCard.js:11` (`languages`, `contributors?per_page=100`, `commits?per_page=10&author=joshuafotsch`). Each returned **200** in about 200 ms. The card showed both contributors, the language split (C++ 92.5%, CMake 7.5%) and my commit "Fixed CMake file", and saved them to `localStorage` under `gh:Keepersam02/PhotoProcessor`. On my first try, with the browser cache on, the same requests showed **304 Not Modified**: Chrome revalidated its own HTTP cache with GitHub. That cache is separate from the component's `localStorage` cache, and `fetch()` still hands the code a successful response. |
 | Preference | Picked **10** in the dropdown with the keyboard (Tab + arrow keys), then reloaded | The list grew from 3 to 10 commits, and no new `api.github` requests appeared in the Network tab: `attributeChangedCallback` re-renders from the saved copy. After reloading, **10** was still selected and 10 commits were shown: the choice was restored from `localStorage` (`commit-count`). |
-| Failure | After the page loaded: Network panel → request blocking `api.github.com`, then pressed **Refresh from GitHub** | **[confirm]** Red status "Couldn't reach GitHub. Check your connection and try again. Showing saved data from N minutes ago.", the previous data still on screen, and the button relabelled **Try again**. |
-| Retry | Removed the block and pressed **Try again** (no reload) | **[confirm]** "Loading GitHub activity…" then "Updated just now.", and the button went back to **Refresh from GitHub**. |
-| JavaScript off | DevTools → Disable JavaScript, reloaded the homepage, index and detail page | **[confirm]** The nav, footer, all project text and images, the "← All projects" link and the GitHub link all worked. The detail page showed "Live GitHub activity needs JavaScript. The repository link above still works." The dropdown stayed hidden. |
+| Failure | After the page loaded, I made every `api.github.com` request fail with a temporary script that replaced `window.fetch` in the tab, so requests rejected with `TypeError: Failed to fetch` (the same error a blocked or offline request gives). Then I pressed **Refresh from GitHub** | Red status "Couldn't reach GitHub. Check your connection and try again." The data already on screen (5 contributors; TypeScript 58.3%, HTML 41.4%, JavaScript 0.3%; 3 commits) stayed visible, and the button changed to **Try again**. When I repeated it with a saved copy in `localStorage`, the status added "Showing saved data from this minute." |
+| Retry | Removed the override and pressed **Try again** (no reload) | "Loading GitHub activity…", then "Updated just now." in the theme's purple. All three requests returned 200, and the button went back to **Refresh from GitHub**. |
+| JavaScript off | DevTools → Disable JavaScript, reloaded the homepage, the index and the Graphalaxy page, and followed nav → **Projects** → **Graphalaxy** → **← All projects** | On every page the nav (5 links), footer, project text and images all showed, and every link worked. The homepage showed its `<noscript>` notice: "JavaScript is off. Consider turning it on for full effect!" The Graphalaxy page showed "Live GitHub activity needs JavaScript. The repository link above still works." The **View the source on GitHub** link went to the right repo, and the commit-count dropdown stayed hidden. |
 
 **Code that handles each case.**
 - `fetchJSON()` (`ProjectCard.js:10`) sets an 8-second timeout and throws on any non-2xx status (`if (!res.ok)`, line 14).
@@ -67,7 +104,7 @@ if (!res.ok) {
 
 Throwing turns the HTTP error into a rejection, so it reaches the same `catch` in `load()` as a network error. `errorMessage()` uses `err.status` to tell them apart. For a 404, the visitor sees "GitHub couldn't find this repository." in the error colour, plus "Showing saved data from …" if a copy is saved, and the button becomes **Try again**. Even if the status is 200, `load()` checks that `contributors` and `commits` are arrays before rendering anything.
 
-**How I verified it.** On a detail page I used DevTools → Elements to change the card's `repo` attribute to a repository that doesn't exist, then pressed **Refresh from GitHub**. **[confirm]** The Network panel showed three 404 responses (not failed requests), and the status read "GitHub couldn't find this repository."
+**How I verified it.** On the deployed Graphalaxy page I changed the card's `repo` attribute from `jsmanchanda/Graphalaxy---Team-10` to `joshuafotsch/this-repo-does-not-exist-12345`, then pressed **Refresh from GitHub**. The Network panel showed all three requests (`languages`, `contributors`, `commits`) as real **404** responses, not failed requests. The status read "GitHub couldn't find this repository." in red, the button became **Try again**, and the console logged `Error: GitHub returned 404`, thrown by `fetchJSON()`.
 
 ### 4. Changed Requirement: A. The API Is Frequently Unavailable
 
@@ -95,12 +132,20 @@ Throwing turns the HTTP error into a rejection, so it reaches the same `catch` i
 
 ### 5. Evaluating an AI Code Review
 
-**Excerpt reviewed:** `fetchJSON()` and `errorMessage()` from `ProjectCard.js` (lines 10–30), with the prompt from the assignment.
+**Excerpt reviewed:** the `FETCH_TIMEOUT_MS` constant, `fetchJSON()` and `errorMessage()` from `ProjectCard.js` (lines 1 and 10–30), with the prompt from the assignment.
 
 ![AI code review response, part 1](media/ai-review-1.png)
+![AI code review response, part 2](media/ai-review-2.png)
+![AI code review response, part 3](media/ai-review-3.png)
+![AI code review response, part 4](media/ai-review-4.png)
 
-**[TODO after running the prompt]**
-- *What it recommended:* …
-- *Code that supports or contradicts it:* … (point to specific lines in `ProjectCard.js`)
-- *Decision (adopt / revise / reject) and why:* …
-- *What I'd test before changing it:* …
+**What it recommended.** The AI said the code is already easy to maintain because `fetchJSON()` handles the network and `errorMessage()` is a pure function that decides what the visitor reads, so rewording a message means editing one small function. Its improvement was to rename `fetchJSON()` to `fetchGitHubJSON()` and add an `emptyValue` option (default `[]`), because the generic name hides two GitHub-only assumptions: the `"GitHub returned …"` error text, and turning every 204 response into `[]`. It also suggested Vitest unit tests with a stubbed `fetch`, and noted that GitHub can return 403 for permission errors, not only rate limits.
+
+**Checking it against my code.**
+- *Supports it:* `fetchJSON()` is GitHub-only in practice. All three call sites are in `load()` (`ProjectCard.js:253–255`) and build on the same `api.github.com` base URL, so the generic name does overstate what it's for. The 204 concern is real too. `/languages` (line 253) returns an object, not an array, so a 204 there would hand `toCacheShape()` an array instead of an object.
+- *Limits it:* that 204 case is already harmless here. The shape check in `load()` (`typeof langs !== "object"`, line 262) accepts `[]`, and `Object.entries([])` in `toCacheShape()` (line 51) just produces no languages. An `emptyValue` option would only matter for a future caller.
+- *Contradicts it:* the tests import from `./github.js`, which doesn't exist. `ProjectCard.js` is a classic script loaded through `base.njk`'s `<script defer>`, with no exports, and `package.json` has no test runner. Running those tests would first mean splitting the helpers into an ES module and adding Vitest. The 403 note also doesn't fit my component: it sends no token, and GitHub answers unauthenticated requests for private repos with 404, not 403. So a 403 here means a rate limit, which is what `errorMessage()` already says.
+
+**Decision: revise.** I'd adopt the rename to `fetchGitHubJSON()`, because the name should say what it does, and the tradeoff the AI warned about is small: three call sites, all in one function. I'd skip `emptyValue` for now, because the only 204 GitHub sends here is for `/contributors` on an empty repo, and `[]` is correct there. Instead, I'd add a comment above the 204 line saying it assumes a list endpoint. I'd reject the `x-ratelimit-remaining` change for the reason above.
+
+**What I'd test before changing it.** There's no test runner yet, so I'd rerun my Part 3 checks on the local preview after the rename: a clean load (three 200s and the card renders), the 404 check from Question 3 (status "GitHub couldn't find this repository."), and the simulated network failure followed by **Try again**. If I later move the helpers into their own module, the AI's Vitest cases (200, 204, 404, timeout, plus 403, 429 and a network `TypeError`) would make good tests: write them against the current code first, then rename, and confirm they still pass.

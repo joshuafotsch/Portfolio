@@ -1,9 +1,9 @@
 ---
 title: Graphalaxy
-summary: A Pre-Calculus graphing game
+summary: A Pre-Calculus graphing game to teach students how to visualize graphs
 motivation: Class Project
-image: /media/BPP-Demo.png
-imageAlt: Terminal interface for Photo Processor
+image: /media/Graphalaxy-Demo.png
+imageAlt: Graph game with question and visual function
 repo: jsmanchanda/Graphalaxy---Team-10
 order: 1
 ---
